@@ -8,7 +8,7 @@ argument-hint: "[student name|slug|alias] [--all] [--dry-run] [--timeout SECONDS
 
 Sync already-created tablet slide packages to MindFeast.
 
-Use this skill when the user asks to sync slides, push slides, update the tablet, refresh MindFeast, or run slide sync. Do not create new slides in this skill. If the user asks both to create slides and sync them, create the slides with `mindfeast-slide-builder` or `mindfeast-weekly-slides` first, then use this sync contract.
+Use this skill when the user asks to sync slides, push slides, update the tablet, refresh MindFeast, or run slide sync. Do not create new slides in this skill. If the user asks both to create slides and sync them, create the slides with `mindfeast-slide-builder` or `mindfeast-weekly-slides` first, then use this sync contract. If the user asks to import one slide over HTTP instead of syncing the slide folder, use `mindfeast-slide-import`.
 
 ## Student Config
 

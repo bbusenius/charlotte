@@ -13,7 +13,7 @@ Charlotte connects the files and tools a family already controls. It can turn sh
 - Query those records, send a weekly household digest of how learning went, and generate local visual dashboards.
 - Build lessons, units, curricula, field trips, and print-ready materials.
 - Use a configurable local pedagogy knowledge base; a public-domain Charlotte Mason pack is included.
-- Create, validate, sync, and trigger optional MindFeast tablet slides, and push a student's MindFeast Agent Alarm.
+- Create, validate, sync, import, and trigger optional MindFeast tablet slides, and push a student's MindFeast Agent Alarm.
 - Run directly in a coding agent or through the included always-on Hermes and OpenClaw adapters.
 
 Charlotte does not require MindFeast, Signal, a messaging gateway, or cloud-hosted family records. Enable only the workflows and external tools you want.
@@ -177,6 +177,10 @@ The existing package contract is documented in [MindFeast Slide Package Format, 
 ### MindFeast slide sync (`/mindfeast-slide-sync`)
 
 Syncs already-created tablet slide packages to the student's configured MindFeast remote endpoint. Given a student, it reads `mindfeast.remote_url` and `mindfeast.remote_token` from `students.yaml`, POSTs once to `<remote_url>/api/sync`, and reports the endpoint host/path and response summary without printing the token. If no student is named, it syncs every student with complete MindFeast sync config.
+
+### MindFeast slide import (`/mindfeast-slide-import`)
+
+Imports one already-created slide straight onto a tablet over LAN HTTP, without folder sync. It requires MindFeast Lock Screen 1.4.0 or later. Given a student and a slide package or Markdown file, it reads `mindfeast.remote_url` and `mindfeast.remote_token` from `students.yaml`, checks the slide locally, POSTs once to `<remote_url>/api/slides/import`, and reports the endpoint host/path, response summary, and imported id without printing the token. `--select-next` makes the slide the next one shown. The tablet keeps imported slides apart from its SMB or Dropbox set, so folder sync never changes or removes them. If no student is named, it asks which tablet to use. `--all` sends the slide to every configured tablet.
 
 ### MindFeast slide trigger (`/mindfeast-slide-trigger`)
 
@@ -581,6 +585,10 @@ From a skill-aware harness, while in the project directory:
 /mindfeast-slide-sync --all                               # sync every configured tablet
 /mindfeast-slide-sync <student> --dry-run                 # validate sync config without POSTing
 
+/mindfeast-slide-import <student> --slide <slide-dir>     # import one slide over HTTP, without folder sync
+/mindfeast-slide-import <student> --slide <slide-dir> --select-next # import it and show it next
+/mindfeast-slide-import <student> --slide <slide-dir> --dry-run # check the slide and config without POSTing
+
 /mindfeast-slide-trigger <student>                        # trigger a slide on one tablet
 /mindfeast-slide-trigger --all                            # trigger every configured tablet
 /mindfeast-slide-trigger <student> --dry-run              # validate trigger config without POSTing
@@ -603,6 +611,7 @@ Examples:
 - `/ao-picture-study Make <student>'s next AO picture study.`
 - `/ao-composer-study Make <student>'s next AO composer study.`
 - `/mindfeast-slide-sync <student>`
+- `/mindfeast-slide-import <student> --slide <slide-dir>`
 - `/mindfeast-slide-trigger <student>`
 - `/mindfeast-agent-alarm <student> --status`
 
@@ -623,6 +632,7 @@ Examples:
 | `scripts/charlotte_image.py` | Routes image generation through configured sources in `image-generation.yaml`; backend for Hermes's `gemini` image provider; supports `--dry-run` prompt inspection; exits 2 when no script-callable provider is available |
 | `scripts/gemini_image.py` | Direct Google/Gemini image backend used by `scripts/charlotte_image.py` when configured |
 | `skills/mindfeast-slide-sync/scripts/sync.py` | Syncs existing MindFeast tablet slides through the per-student remote endpoint in `students.yaml` |
+| `skills/mindfeast-slide-import/scripts/import_slide.py` | Checks one existing slide and imports it onto a configured MindFeast tablet through the per-student remote endpoint in `students.yaml` |
 | `skills/mindfeast-slide-trigger/scripts/trigger.py` | Triggers a configured MindFeast tablet to show a slide through the per-student remote endpoint in `students.yaml` |
 | `skills/mindfeast-agent-alarm/scripts/push.py` | Pushes MindFeast Agent Alarm settings through the per-student `agent_alarm` endpoint in `students.yaml` |
 | `skills/mindfeast-slide-builder/scripts/make_slide.py` | Creates a MindFeast slide folder with `slide.md` and optional copied media |
@@ -672,6 +682,7 @@ charlotte/
 │   ├── ao-composer-study/   # AO recording + primary listening and secondary podcast slides
 │   ├── mindfeast-weekly-slides/ # weekly MindFeast slides from lesson logs (workbook fallback)
 │   ├── mindfeast-slide-sync/ # sync existing MindFeast slides to tablets
+│   ├── mindfeast-slide-import/ # import one MindFeast slide over HTTP
 │   ├── mindfeast-slide-trigger/ # trigger a MindFeast tablet slide remotely
 │   ├── mindfeast-morning-note/ # household morning note from lesson logs
 │   ├── mindfeast-agent-alarm/ # per-student MindFeast Agent Alarm LAN client
